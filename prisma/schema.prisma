@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  username  String
+  email     String   @unique
+  password  String
+  balance   Float    @default(0)
+  role      String   @default("user")
+  createdAt DateTime @default(now())
+
+  bets         Bet[]
+  transactions Transaction[]
+}
+
+model Game {
+  id         Int      @id @default(autoincrement())
+  status     String
+  multiplier Float    @default(1)
+  crashPoint Float
+  createdAt  DateTime @default(now())
+
+  bets Bet[]
+}
+
+model Bet {
+  id        Int      @id @default(autoincrement())
+  amount    Float
+  cashoutAt Float?
+  won       Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  userId Int
+  gameId Int
+
+  user User @relation(fields: [userId], references: [id])
+  game Game @relation(fields: [gameId], references: [id])
+}
+
+model Transaction {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  type      String
+  amount    Float
+  status    String   @default("pending")
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+}
